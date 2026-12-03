@@ -7,6 +7,8 @@ import (
 	"os"
 )
 
+var errUnixFileOwnership = errors.New("pool-server requires Unix file ownership checks")
+
 func checkRootOwner(os.FileInfo) error {
-	return errors.New("pool-server requires Unix file ownership checks")
+	return errUnixFileOwnership
 }
