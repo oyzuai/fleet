@@ -84,7 +84,8 @@ A minimal no-App configuration for a public repository is:
 }
 ```
 
-Save the config as a private 0600 file, then create a caller before starting:
+Token administration requires Unix file ownership checks. Save the config as a
+private 0600 file, then create a caller before starting:
 
 ```sh
 pool-server token create --config /etc/oyzu-pool/server.json --name alice
