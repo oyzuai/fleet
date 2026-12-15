@@ -28,6 +28,7 @@ type creatorFacts struct {
 	RepositoryOwnerID string `json:"repository_owner_id,omitempty"`
 	Ref               string `json:"ref"`
 	RefType           string `json:"ref_type,omitempty"`
+	RefProtected      string `json:"ref_protected,omitempty"`
 	EventName         string `json:"event_name,omitempty"`
 	JobWorkflowRef    string `json:"job_workflow_ref,omitempty"`
 }

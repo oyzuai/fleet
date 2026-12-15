@@ -361,13 +361,15 @@ startup, expired and finished-job bearers cannot mint tokens. Tokens already
 issued retain their ten-minute lifetime.
 
 Actions-created runs persist the verified creator's `repository`,
-`repository_id`, `repository_owner_id`, `ref`, `ref_type`, `event_name` and
-`job_workflow_ref` when present, and copy those values into job tokens without
-deriving missing claims. This authority survives server restarts and creator
-token expiry. At creation, person-created commit and snapshot runs look up
-`repository_id` and `repository_owner_id` through the GitHub API (anonymously
-without an App), and persist them separately as repository source facts. Without an App, private or missing repositories
-yield no facts for snapshots and do not produce a lookup error log.
+`repository_id`, `repository_owner_id`, `ref`, `ref_type`, `ref_protected`,
+`event_name` and `job_workflow_ref` when present, and copy those values into job
+tokens. Missing claims and non-string `ref_protected` values are omitted. This
+authority survives server restarts and creator token expiry. Person-created
+commit and snapshot runs look up `repository_id` and `repository_owner_id`
+at creation through the GitHub API, anonymously without an App. The server
+persists those IDs separately as repository source facts. Without an App,
+private or missing repositories yield no facts for snapshots and do not
+produce a lookup error log.
 Person-created job tokens include those IDs when available,
 but never gain `event_name`, `ref_type` or `job_workflow_ref`; they remain
 read-only. Other lookup failures are logged without failing the run, and its tokens
@@ -382,10 +384,11 @@ its source with `source_kind: commit` or `snapshot`.
 The server supplies job identity for slice 3. The separately deployed
 cache-gate on build01 must trust the configured pool issuer and JWKS URL
 alongside its GitHub OIDC issuer before pool tokens authorize cache access.
-Only an Actions-created main push commit run may write: the token must preserve
-the creator's verified repository IDs, branch type, event and workflow ref,
-alongside `source_kind: commit`. Tailnet callers have no Actions event or
-workflow claims. PR, tailnet and snapshot jobs keep read-only access. The
+Only an Actions-created push of a commit on a configured integration branch may
+write. The token must preserve the creator's verified repository IDs, branch
+type, event, workflow ref and `ref_protected` string `"true"`, alongside
+`source_kind: commit`. Tailnet callers have no Actions event or workflow
+claims. PR, tailnet and snapshot jobs keep read-only access. The
 executor image's machine-scope `cache.remote` must point at the gate, and the
 pool's egress allow list must permit that origin. These deployment settings
 and gate authorization are owned by platform `deploy/ovh-farm`; issuing a

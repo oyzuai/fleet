@@ -465,7 +465,17 @@ func (s *Server) createRun(w http.ResponseWriter, r *http.Request, c caller) {
 	d.Runs[rid] = &runRecord{Run: run, Owner: c.ID, BodyHash: bodyHash, Idempotency: key, JobID: id, RepositoryFacts: sourceFacts}
 	if c.Claims != nil {
 		claims := c.Claims
-		d.Runs[rid].Creator = &creatorFacts{Repository: claims.Repository, RepositoryID: claims.RepositoryID, RepositoryOwnerID: claims.RepositoryOwnerID, Ref: claims.Ref, RefType: claims.RefType, EventName: claims.EventName, JobWorkflowRef: claims.JobWorkflowRef}
+		refProtected, _ := claims.RefProtected.(string)
+		d.Runs[rid].Creator = &creatorFacts{
+			Repository:        claims.Repository,
+			RepositoryID:      claims.RepositoryID,
+			RepositoryOwnerID: claims.RepositoryOwnerID,
+			Ref:               claims.Ref,
+			RefType:           claims.RefType,
+			RefProtected:      refProtected,
+			EventName:         claims.EventName,
+			JobWorkflowRef:    claims.JobWorkflowRef,
+		}
 	}
 	d.Jobs[id] = &jobRecord{Job: job, State: "queued", Logs: logRecord{State: "open"}, Outputs: []runnerclient.Output{}}
 	if !s.persist(w, d) {
