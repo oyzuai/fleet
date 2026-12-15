@@ -23,7 +23,10 @@ import (
 )
 
 func TestPoolJobTokenCreatorClaimsAndJWKS(t *testing.T) {
-	for _, kind := range []string{"actions", "actions-pr", "actions-minimal", "tailnet", "snapshot"} {
+	for _, kind := range []string{
+		"actions", "actions-false", "actions-boolean", "actions-missing",
+		"actions-pr", "actions-minimal", "tailnet", "snapshot",
+	} {
 		t.Run(kind, func(t *testing.T) {
 			f := newFixture(t)
 			body := createBody()
@@ -59,9 +62,18 @@ func TestPoolJobTokenCreatorClaimsAndJWKS(t *testing.T) {
 						facts["event_name"] = "pull_request"
 					}
 				}
+				switch kind {
+				case "actions":
+					facts["ref_protected"] = "true"
+				case "actions-false":
+					facts["ref_protected"] = "false"
+				}
 				claims := map[string]any{"iss": "https://token.actions.githubusercontent.com", "aud": f.cfg.PublicURL, "exp": f.now.Load() + 60, "sha": testSHA, "sub": "creator", "run_id": "creator-run", "run_attempt": "1"}
 				for k, v := range facts {
 					claims[k] = v
+				}
+				if kind == "actions-boolean" {
+					claims["ref_protected"] = true
 				}
 				headers = map[string]string{"Authorization": "Bearer " + signRSA(t, key, "actions-key", claims)}
 				owner = ""
@@ -144,7 +156,7 @@ func TestPoolJobTokenCreatorClaimsAndJWKS(t *testing.T) {
 					t.Fatalf("claim %s=%v, want %q", k, got[k], v)
 				}
 			}
-			for _, k := range []string{"repository_id", "repository_owner_id", "ref_type", "event_name", "job_workflow_ref"} {
+			for _, k := range []string{"repository_id", "repository_owner_id", "ref_type", "event_name", "job_workflow_ref", "ref_protected"} {
 				if _, expected := facts[k]; !expected {
 					if _, ok := got[k]; ok {
 						t.Fatalf("invented %s", k)

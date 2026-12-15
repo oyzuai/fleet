@@ -43,6 +43,7 @@ type oidcClaims struct {
 	RepositoryID      string       `json:"repository_id"`
 	RepositoryOwnerID string       `json:"repository_owner_id"`
 	RefType           string       `json:"ref_type"`
+	RefProtected      any          `json:"ref_protected"` // Only strings are copied into job tokens.
 	EventName         string       `json:"event_name"`
 	JobWorkflowRef    string       `json:"job_workflow_ref"`
 }
